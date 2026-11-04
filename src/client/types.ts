@@ -71,7 +71,7 @@ export const WebSocketFeatureFlags = z.object({
 
 });
 
-export const WebSocketOptionsSchema = z.object({
+export const WebSocketOptionsObjectSchema = z.object({
   uniqueId: z.string(),
   jwtKey: z.string().optional().nullable(),
   apiKey: z.string().optional().nullable(),
@@ -79,6 +79,20 @@ export const WebSocketOptionsSchema = z.object({
   sessionId: z.string().optional().nullable(),
   ttTargetIdc: z.string().optional().nullable()
 });
+
+/** The cross-field rules a parsed options object must satisfy; servers extending the object schema apply them too */
+export const refineWebSocketOptions = (options: z.infer<typeof WebSocketOptionsObjectSchema>, ctx: z.RefinementCtx): void => {
+  if (!!options.sessionId !== !!options.ttTargetIdc) {
+    ctx.addIssue({code: z.ZodIssueCode.custom, path: ['sessionId'], message: 'sessionId and ttTargetIdc must be provided together'});
+  }
+
+  // A JWT carries its session inside the token; the API validates that pairing
+  if (options.features.webcastPlatform === 'mobile' && options.apiKey && !options.sessionId) {
+    ctx.addIssue({code: z.ZodIssueCode.custom, path: ['sessionId'], message: 'the mobile platform requires sessionId and ttTargetIdc'});
+  }
+};
+
+export const WebSocketOptionsSchema = WebSocketOptionsObjectSchema.superRefine(refineWebSocketOptions);
 
 export type ParsedWebSocketOptions = Omit<z.infer<typeof WebSocketOptionsSchema>, 'features'> & {
   features: WebSocketFeatureFlagsType
