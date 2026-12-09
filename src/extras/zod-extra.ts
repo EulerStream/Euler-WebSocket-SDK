@@ -9,7 +9,7 @@ export const coerceBoolean = (options: { default: boolean }) => {
       .enum(['true', 'false', '1', '0'])
       .transform(val => val === 'true' || val === '1');
 
-  return coerceBoolean.default(String(options.default) as "true" | "false");
+  return coerceBoolean.prefault(String(options.default) as "true" | "false");
 };
 
 

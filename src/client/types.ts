@@ -75,7 +75,7 @@ export const WebSocketOptionsObjectSchema = z.object({
   uniqueId: z.string(),
   jwtKey: z.string().optional().nullable(),
   apiKey: z.string().optional().nullable(),
-  features: WebSocketFeatureFlags.default({}),
+  features: WebSocketFeatureFlags.prefault({}),
   sessionId: z.string().optional().nullable(),
   ttTargetIdc: z.string().optional().nullable()
 });
