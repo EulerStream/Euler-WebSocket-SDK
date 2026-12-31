@@ -1,3 +1,7 @@
 allowBuilds:
   esbuild: true
   protobufjs: false
+
+# Our own package: a release of this SDK follows a release of the Spiral SDK within the day
+minimumReleaseAgeExclude:
+  - '@eulerstream/euler-spiral-sdk'
