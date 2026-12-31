@@ -1,9 +1,9 @@
 # EulerStream WebSocket SDK
 
-TypeScript SDK for the [Euler Stream](https://www.eulerstream.com) TikTok LIVE WebSocket service. Build URLs, decode protobuf frames, and consume strongly-typed Webcast events from any JavaScript runtime.
+TypeScript SDK for the [Euler Stream](https://www.eulerstream.com?utm_source=eulerstream_euler_websocket_sdk&utm_medium=referral&utm_campaign=readme_text) TikTok LIVE WebSocket service. Build URLs, decode protobuf frames, and consume strongly-typed Webcast events from any JavaScript runtime.
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white&style=flat-square)](https://www.linkedin.com/in/isaackogan/)
-[![Patrons](https://www.eulerstream.com/api/pips/patrons?v=002)](https://www.eulerstream.com/)
+[![Patrons](https://www.eulerstream.com/api/pips/patrons?v=002)](https://www.eulerstream.com/?utm_source=eulerstream_euler_websocket_sdk&utm_medium=referral&utm_campaign=readme_badge)
 ![Connections](https://tiktok.eulerstream.com/analytics/pips)
 ![Stars](https://img.shields.io/github/stars/EulerStream/Euler-WebSocket-SDK?style=flat&color=0274b5&alt=1)
 ![Issues](https://img.shields.io/github/issues/EulerStream/Euler-WebSocket-SDK)
@@ -14,7 +14,7 @@ TypeScript SDK for the [Euler Stream](https://www.eulerstream.com) TikTok LIVE W
 <tr>
     <td><br/><img width="180px" style="border-radius: 10px" src="https://raw.githubusercontent.com/isaackogan/TikTokLive/master/.github/SquareLogo.png"><br/><br/></td>
     <td>
-        <a href="https://www.eulerstream.com">
+        <a href="https://www.eulerstream.com?utm_source=eulerstream_euler_websocket_sdk&utm_medium=referral&utm_campaign=readme_text">
             <strong>Euler Stream</strong> is a paid TikTok LIVE service providing managed TikTok LIVE WebSocket connections, increased access, TikTok LIVE alerts, JWT authentication and more.
         </a>
     </td>
@@ -98,7 +98,7 @@ ws.addEventListener('close', (e) => {
 
 To read a room as a logged-in TikTok user, pass one of these beside your `apiKey`:
 
-- `oAuthToken`: an access token of your [TikTok OAuth app](https://www.eulerstream.com/docs/oauth), granted `webcast:fetch`. It lasts an hour, so pass a current one each time you connect. A connection that is already open stays logged in.
+- `oAuthToken`: an access token of your [TikTok OAuth app](https://www.eulerstream.com/docs/oauth?utm_source=eulerstream_euler_websocket_sdk&utm_medium=referral&utm_campaign=readme_text), granted `webcast:fetch`. It lasts an hour, so pass a current one each time you connect. A connection that is already open stays logged in.
 - `sessionId` and `ttTargetIdc`: the TikTok session's own cookies.
 
 With a `jwtKey`, put the login in the JWT when you create it (`websockets.config.oauthToken`, or `sessionId` and `ttTargetIdc`).
