@@ -1,3 +1,4 @@
-export * from './utilities';
-export * from './types';
-export * as ClientSchemas from './schemas';
+export * from "./client";
+export * from "./types";
+export * from "../webcast/messages";
+export {SpiralError, SpiralErrorCode} from "@eulerstream/euler-spiral-sdk/legacy";

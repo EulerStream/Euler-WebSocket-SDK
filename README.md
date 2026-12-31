@@ -76,7 +76,8 @@ The top-level entry re-exports the v2 schema for convenience, so `import { Webca
 ## Quick Start
 
 ```ts
-import { createWebSocketUrl, ClientCloseCode } from '@eulerstream/euler-websocket-sdk';
+import { createWebSocketUrl } from '@eulerstream/euler-websocket-sdk';
+import { ClientCloseCode } from '@eulerstream/euler-websocket-sdk/client/schemas';
 
 const url = createWebSocketUrl({
   uniqueId: '@someuser',
@@ -89,38 +90,74 @@ const url = createWebSocketUrl({
 
 const ws = new WebSocket(url);
 ws.addEventListener('close', (e) => {
-  if (e.code === ClientCloseCode.NOT_LIVE) console.log('streamer is offline');
+  if (e.code === ClientCloseCode.CLIENT_CLOSE_CODE_NOT_LIVE) console.log('streamer is offline');
 });
 ```
+
+### Logging in to TikTok
+
+To read a room as a logged-in TikTok user, pass one of these beside your `apiKey`:
+
+- `oAuthToken`: an access token of your [TikTok OAuth app](https://www.eulerstream.com/docs/oauth), granted `webcast:fetch`. It lasts an hour, so pass a current one each time you connect. A connection that is already open stays logged in.
+- `sessionId` and `ttTargetIdc`: the TikTok session's own cookies.
+
+With a `jwtKey`, put the login in the JWT when you create it (`websockets.config.oauthToken`, or `sessionId` and `ttTargetIdc`).
+
+## Ready-made Client
+
+`createWebSocketUrl` leaves the socket to you. `@eulerstream/euler-websocket-sdk/client` opens it, unwraps bundles and emits every event under its type:
+
+```ts
+import { createWebSocketClient } from '@eulerstream/euler-websocket-sdk/client';
+
+const client = createWebSocketClient({ uniqueId: '@someuser', apiKey: process.env.EULER_API_KEY });
+
+client.on('WebcastChatMessage', (message) => console.log(message.comment));
+client.on('close', (code, reason) => console.log(code, reason));
+client.on('error', (error) => console.error(error));
+
+await client.connect();
+```
+
+It takes the same options as `createWebSocketUrl`, and `features.schemaVersion` picks the types of the events. There is no automatic reconnect.
+
+With `features.rawMessages` on, TikTok's messages arrive undecoded through `raw`, one push frame at a time, and no `Webcast…` event fires. The server's own events, such as `roomInfo` and `tiktok.connect`, still arrive as usual.
+
+Node.js versions before 22 have no global `WebSocket`; pass one, e.g. from the `ws` package: `createWebSocketClient(options, { WebSocket })`.
 
 ## What You Get
 
 1. `createWebSocketUrl(options)` — builds a fully-qualified WS URL with feature flags flattened into query params.
 2. Strongly-typed Webcast message interfaces (v1 and v2) re-exported from `tiktok-live-proto`.
-3. Protobuf decode utilities for raw frames (`DecodedData`, `decodeFrame`, etc.) when running in `rawMessages` mode.
+3. `DecodedData` and `ClientMessageBundle` — the types of the JSON frames the server sends: one event, or a bundle of them with `bundleEvents` on.
 4. `WebcastEventEmitter` — a typed `eventemitter3` subclass keyed off the schema's event names.
 5. `ClientCloseCode` enum + `CloseMessageMap` for interpreting WebSocket close codes from the server.
 
 ## WebSocket Close Codes
 
+`ClientCloseCode` is exported from `@eulerstream/euler-websocket-sdk/client/schemas`, and from the top-level entry as `ClientSchemas.ClientCloseCode`.
+
 ```ts
 export enum ClientCloseCode {
   // Standard
-  NORMAL = 1000,
-  INTERNAL_SERVER_ERROR = 1011,
+  CLIENT_CLOSE_CODE_NORMAL = 1000,
+  CLIENT_CLOSE_CODE_INTERNAL_SERVER_ERROR = 1011,
 
   // Custom (4000–4999)
-  STREAM_END = 4005,
-  NO_MESSAGES_TIMEOUT = 4006,
-  INVALID_OPTIONS = 4400,
-  INVALID_AUTH = 4401,
-  NO_PERMISSION = 4403,
-  NOT_LIVE = 4404,
-  KEEPALIVE_TIMEOUT = 4408,
-  TOO_MANY_CONNECTIONS = 4429,
-  TIKTOK_CLOSED_CONNECTION = 4500,
-  MAX_LIFETIME_EXCEEDED = 4555,
-  WEBCAST_FETCH_ERROR = 4556,
-  ROOM_INFO_FETCH_ERROR = 4557,
+  CLIENT_CLOSE_CODE_STREAM_END = 4005,
+  CLIENT_CLOSE_CODE_NO_MESSAGES_TIMEOUT = 4006,
+  CLIENT_CLOSE_CODE_INVALID_OPTIONS = 4400,
+  CLIENT_CLOSE_CODE_INVALID_AUTH = 4401,
+  CLIENT_CLOSE_CODE_NO_PERMISSION = 4403,
+  CLIENT_CLOSE_CODE_NOT_LIVE = 4404,
+  CLIENT_CLOSE_CODE_KEEPALIVE_TIMEOUT = 4408,
+  CLIENT_CLOSE_CODE_LIVE_RESTRICTED = 4423,
+  CLIENT_CLOSE_CODE_TOO_MANY_CONNECTIONS = 4429,
+  CLIENT_CLOSE_CODE_TIKTOK_CLOSED_CONNECTION = 4500,
+  CLIENT_CLOSE_CODE_MAX_LIFETIME_EXCEEDED = 4555,
+  CLIENT_CLOSE_CODE_WEBCAST_FETCH_ERROR = 4556,
+  CLIENT_CLOSE_CODE_ROOM_INFO_FETCH_ERROR = 4557,
 }
 ```
+
+`4423` is a LIVE that is on but not open to the viewer. Its close reason is the word of the restriction, such as `limited_audience`, `age_restricted` or `subscribers_only`.
